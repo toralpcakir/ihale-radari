@@ -104,6 +104,8 @@ main{padding:16px 0 40px}
 .go{color:var(--link);font-weight:600;white-space:nowrap}
 .star{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:22px;color:var(--mut);line-height:1}
 .star[aria-pressed=true]{color:#f2b705}
+.card.new{background:light-dark(#fff6c2,#3a3205);border-color:#f2c200;box-shadow:0 0 0 2px #f2c20066}
+.newb{display:inline-block;background:#f2c200;color:#1a1400;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px;letter-spacing:.02em}
 .pinned{border:2px solid var(--sky);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 18%,transparent);margin-bottom:18px;max-width:560px}
 #pin{scroll-margin-top:190px}
 .pinhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--link)}
@@ -148,6 +150,7 @@ main{padding:16px 0 40px}
 <script>
 {
 const COUNTRIES={TR:'Türkiye',AZ:'Azerbaycan',KZ:'Kazakistan',UZ:'Özbekistan',KG:'Kırgızistan',TM:'Türkmenistan',KKTC:'KKTC'};
+const SRCNAME={INT:'Uluslararası'};
 const CATS={yazilim:'Yazılım',donanim:'Donanım',siber:'Siber güvenlik',network:'Network',"veri-merkezi":'Veri merkezi',lisans:'Lisans','bt-hizmet':'BT hizmeti'};
 const SOURCES=[
  ['TR','ilan.gov.tr (Basın İlan Kurumu)','https://www.ilan.gov.tr/ilan/kategori/9/ihale-duyurulari',true,'Gazete ilanına çıkan ihaleler'],
@@ -158,6 +161,10 @@ const SOURCES=[
  ['AZ','etender.gov.az','https://etender.gov.az/',false,'Azerbaycan e-satınalma; yurt dışından erişime kapalı'],
  ['KZ','goszakup.gov.kz','https://goszakup.gov.kz/ru/search/lots',false,'Kazakistan devlet alımları; yurt dışından erişime kapalı'],
  ['TM','oilgas.gov.tm ihaleleri','https://oilgas.gov.tm/en/posts/tenderler',false,'Türkmenistan petrol-gaz kurumlarının ihaleleri; genel e-ihale portalı yok'],
+ ['INT','Dünya Bankası','https://projects.worldbank.org/en/projects-operations/procurement',true,'Türkiye ve Türk cumhuriyetlerindeki Dünya Bankası projelerinin ihaleleri'],
+ ['INT','EBRD','https://www.ebrd.com/work-with-us/procurement/notices.html',true,'Avrupa İmar ve Kalkınma Bankası proje ihaleleri'],
+ ['INT','Asya Kalkınma Bankası (ADB)','https://www.adb.org/projects/tenders',true,'Orta Asya ve Azerbaycan projelerinin ihaleleri'],
+ ['INT','UNGM','https://www.ungm.org/Public/Notice',true,'BM kuruluşlarının ihaleleri'],
  ['KKTC','KKTC Maliye Kamu İhaleleri','http://www.mik.gov.ct.tr/maliye/f?p=487:1:0:::::',false,'Kuzey Kıbrıs kamu ihaleleri']
 ];
 const $=i=>document.getElementById(i);
@@ -188,12 +195,13 @@ function chips(){
  const kc={};base.filter(t=>!st.c||t.country===st.c).forEach(t=>(t.cats||[]).forEach(c=>kc[c]=(kc[c]||0)+1));
  $('kc').innerHTML=[['','Tüm kategoriler'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${st.k===k}">${l}${k?`<span class="n">${kc[k]||0}</span>`:''}</button>`).join('');
 }
+const isNew=t=>!!(meta&&Array.isArray(meta.newIds)&&meta.newIds.includes(t.id));
 function card(t,pin){
   const d=daysLeft(t.deadline);
   const dl=t.deadline?`<span class="dl${d!==null&&d<=3?' soon':''}">${d===0?'Bugün kapanıyor':d===1?'Yarın kapanıyor':d+' gün kaldı'} · ${fmtD(t.deadline)}</span>`:`<span>${esc(t.kind==='hizmet'?'Hizmet alımı':t.kind==='mal'?'Mal alımı':'')}</span>`;
-  return `<a class="card${pin?' pinned':''}" href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener noreferrer">
+  return `<a class="card${pin?' pinned':''}${isNew(t)?' new':''}" href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener noreferrer">
    <button class="star" data-f="${esc(t.id)}" aria-pressed="${favs.has(t.id)}" aria-label="Takip et">★</button>
-   <h3>${esc(t.title)}</h3>
+   <h3>${isNew(t)?'<span class="newb">YENİ</span>':''}${esc(t.title)}</h3>
    ${t.org?`<div class="org">${esc(t.org)}</div>`:''}
    <div class="row"><span class="tag cty">${esc(COUNTRIES[t.country]||t.country)}</span>${t.city?`<span class="tag">${esc(t.city)}</span>`:''}${(t.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div>
    <div class="foot">${dl}${t.amount?(()=>{const u=usd(t);return u!==null?`<span class="amt">≈ ${esc(fmtUsd(u))}<small>${esc(fmtAmt(t.amount,t.currency))}</small></span>`:`<span class="amt">${esc(fmtAmt(t.amount,t.currency))}</span>`})():`<span class="amt"><small>Bedel ilanda yok</small></span>`}<span class="go">${esc(t.source)} ↗</span></div>
@@ -208,7 +216,7 @@ function render(){
  const q=norm(st.q);
  let L=all.filter(open).filter(t=>(!st.c||t.country===st.c)&&(!st.k||(t.cats||[]).includes(st.k))&&(!st.fav||favs.has(t.id))&&(!q||norm([t.title,t.org,t.titleOrig,t.orgOrig,t.city,t.ref,COUNTRIES[t.country]].join(' ')).includes(q)));
  const key={new:t=>-(Date.parse(t.added||0)||0)-(t.seq||0)/1e12,dl:t=>{const d=parseD(t.deadline);return d?+d:9e15},amt:t=>-(usd(t)||0)};
- L.sort((a,b)=>key[st.sort](a)-key[st.sort](b));
+ L.sort((a,b)=>(isNew(b)-isNew(a))||key[st.sort](a)-key[st.sort](b));
  $('cnt').textContent=`${L.length} ilan`;
  $('favBtn').setAttribute('aria-pressed',st.fav);
  if(!L.length){$('list').innerHTML=`<div class="empty">${all.length?'Bu filtreye uyan açık ilan yok.':'Henüz ilan yok. İlk güncelleme bekleniyor.'}</div>`;$('more').hidden=true;return}
@@ -228,7 +236,7 @@ function stats(){
  $('fx').textContent=f&&f.perUSD?`1 USD = ${['TRY','KGS','UZS','KZT','AZN'].filter(k=>f.perUSD[k]).map(k=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(f.perUSD[k])+' '+k).join(' · ')} (${f.date||''} resmi kur)`:'';
  if(st.sort==='amt')render();
  const ok=(meta&&meta.sources)||{};
- $('srcs').innerHTML=SOURCES.map(([c,n,u,auto,d])=>{const on=ok[n]!==undefined?ok[n]:auto;return `<div class="s"><span class="st ${on?'on':'off'}">${esc(COUNTRIES[c])} · ${on?'Otomatik takip':'Doğrudan bağlantı'}</span><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a><small>${esc(d)}</small></div>`}).join('');
+ $('srcs').innerHTML=SOURCES.map(([c,n,u,auto,d])=>{const on=ok[n]!==undefined?ok[n]:auto;return `<div class="s"><span class="st ${on?'on':'off'}">${esc(COUNTRIES[c]||SRCNAME[c]||c)} · ${on?'Otomatik takip':'Doğrudan bağlantı'}</span><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a><small>${esc(d)}</small></div>`}).join('');
 }
 function all_(){chips();render();stats();pin()}
 addEventListener('hashchange',pin);
