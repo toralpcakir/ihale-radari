@@ -179,7 +179,7 @@ try{favs=new Set(JSON.parse(localStorage.getItem('ihaleFav')||'[]'));const s=JSO
 const save=()=>{try{localStorage.setItem('ihaleFav',JSON.stringify([...favs]));localStorage.setItem('ihaleUI',JSON.stringify({c:st.c,k:st.k,sort:st.sort}))}catch(e){}};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const parseD=s=>{if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||23),+(m[5]||59)):null};
-const daysLeft=s=>{const d=parseD(s);return d?Math.ceil((d-new Date())/864e5):null};
+const daysLeft=s=>{const d=parseD(s);if(!d)return null;if(d<new Date())return -1;const x=new Date(d);x.setHours(0,0,0,0);return Math.round((x-today())/864e5)};
 const nf=(v,d)=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d}).format(v);
 const mn=v=>v>=1e6?nf(v/1e6,2)+' MN':nf(v,0);
 const fmtAmt=(a,c)=>a?mn(a)+' '+(c||''):'';
