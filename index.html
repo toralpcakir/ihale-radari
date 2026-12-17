@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BT İhale Radarı</title>
+<meta name="description" content="Türkiye ve Türk cumhuriyetlerindeki bilişim ihalelerini resmi kaynaklardan listeler.">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="İhale Radarı">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#0b2a5b;--sky:#00a0e3;--lime:#d9f0fb;--coral:#e31e24;--hot:#ff6b6e;--link:light-dark(#0072bc,#6cc6f2);--bg:light-dark(#fff,#08111f);--ink:light-dark(#0e1a2e,#e7eef8);--mut:light-dark(#56637a,#9aabc4);--line:light-dark(#e1e7f0,#1f2d45);--card:light-dark(#fff,#0f1a2d);--chip:light-dark(#f0f5fb,#16233a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(135deg,#0b2a5b 0%,#0b2a5b 55%,#0a4a8c 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+header h1{font-size:clamp(28px,6vw,44px)}
+header p{margin:6px 0 0;color:var(--lime);font-size:15px}
+.upd{font-size:13px;color:#a9c6ea}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:20px;background:transparent;border-top:1px solid #ffffff33;column-gap:0}
+.stats div{background:transparent;padding:12px 4px 0}
+.stats b{display:block;font:700 clamp(26px,5vw,40px)/1 "Inter Tight",sans-serif}
+.stats span{font-size:13px;color:#a9c6ea}
+.stats .hot b{color:var(--hot)}
+.stats div+div{border-left:1px solid #ffffff22;padding-left:12px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+ <div class="w">
+  <div class="top">
+   <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#7fd3f5" stroke-width="2"/><circle cx="22" cy="22" r="12" fill="none" stroke="#7fd3f5" stroke-opacity=".5" stroke-width="2"/><path d="M22 22 L38 10" stroke="#00a0e3" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="15" r="3" fill="#e31e24"/></svg>
+    <div><h1>BT İhale Radarı</h1><p>Türkiye ve Türk cumhuriyetlerinde bilişim ihaleleri, resmi kaynaklardan</p></div>
+   </div>
+   <div><div class="upd" id="upd">Yükleniyor…</div><div class="fx" id="fx"></div></div>
+  </div>
+  <div class="stats">
+   <div><b id="sTot">–</b><span>açık ilan</span></div>
+   <div class="hot"><b id="sHot">–</b><span>7 gün içinde kapanıyor</span></div>
+   <div><b id="sNew">–</b><span>son 3 günde eklendi</span></div>
+   <div><b id="sCty">–</b><span>ülke</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.srow{display:flex;gap:8px}
+.srow input{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
+.srow select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
+.chip .n{opacity:.6;margin-left:4px;font-size:12px}
+</style>
+<div class="bar">
+ <div class="w">
+  <div class="srow">
+   <input id="q" type="search" placeholder="Ara: kurum, şehir, ürün…" aria-label="Ara" autocomplete="off">
+   <select id="sort" aria-label="Sıralama"><option value="new">En yeni</option><option value="dl">Son başvuru</option><option value="amt">Bütçe</option></select>
+  </div>
+  <div class="chips" id="cc" role="group" aria-label="Ülke"></div>
+  <div class="chips" id="kc" role="group" aria-label="Kategori"></div>
+ </div>
+</div>
+
+<style>
+main{padding:16px 0 40px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--sky)}
+.card h3{margin:0;font:600 16px/1.35 Inter,sans-serif;padding-right:40px}
+.card .org{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.tag{padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--ink)}
+.cty{font-weight:600;background:var(--lime);color:#0b2a5b}
+.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-top:auto;font-size:13px;color:var(--mut);gap:8px}
+.amt{font-weight:600;color:var(--ink);text-align:end;line-height:1.25}.amt small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.fx{font-size:12px;color:#a9c6ea;margin-top:2px;text-align:end}
+.dl{font-weight:600;color:var(--link)}
+.dl.soon{color:var(--coral)}
+.go{color:var(--link);font-weight:600;white-space:nowrap}
+.star{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:22px;color:var(--mut);line-height:1}
+.star[aria-pressed=true]{color:#f2b705}
+.pinned{border:2px solid var(--sky);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 18%,transparent);margin-bottom:18px;max-width:560px}
+#pin{scroll-margin-top:190px}
+.pinhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--link)}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.more{display:block;margin:16px auto 0;height:44px;padding:0 22px;border-radius:22px;border:1px solid var(--sky);background:none;color:var(--ink);cursor:pointer}
+</style>
+<main>
+ <div class="w">
+  <div class="meta"><span id="cnt"></span><button class="chip" id="favBtn" aria-pressed="false">★ Takip ettiklerim</button></div>
+  <div id="pin"></div>
+  <div class="list" id="list"><div class="empty">İhaleler yükleniyor…</div></div>
+  <button class="more" id="more" hidden>Daha fazla göster</button>
+ </div>
+</main>
+
+<style>
+.src{background:var(--chip);padding:28px 0 36px;border-top:1px solid var(--line)}
+.src h2{font-size:26px;margin-bottom:6px}
+.src p{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.s a{color:var(--link);font-weight:600;overflow-wrap:anywhere}
+.s small{color:var(--mut)}
+.st{font-size:12px;font-weight:600}
+.st.on{color:var(--link)}.st.off{color:#b5651d}
+.how{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.how b{display:block;margin-bottom:4px}
+</style>
+<section class="src">
+ <div class="w">
+  <h2>Kaynaklar</h2>
+  <p>Liste her gün resmi portallardan güncellenir. Bedeller günün merkez bankası kurlarıyla (TCMB, NBKR, CBU) dolara çevrilir, milyon ve üzeri MN ile gösterilir; asıl tutar kartın altında yazar. Yabancı dildeki ilanlar Türkçeye çevrilerek listelenir; orijinal metinle de arama yapılabilir. Bazı portallar yurt dışı sunuculara kapalı olduğu için otomatik takip edilemiyor; onlar için doğrudan arama bağlantısı verildi.</p>
+  <div class="srcs" id="srcs"></div>
+  <div class="how">
+   <div><b>iPhone'da ana ekrana ekle</b>Bu sayfayı Safari'de açın, Paylaş düğmesine dokunun ve "Ana Ekrana Ekle"yi seçin.</div>
+   <div><b>Android'de ana ekrana ekle</b>Chrome'da açın, sağ üstteki ⋮ menüsünden "Ana ekrana ekle"yi seçin.</div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const COUNTRIES={TR:'Türkiye',AZ:'Azerbaycan',KZ:'Kazakistan',UZ:'Özbekistan',KG:'Kırgızistan',TM:'Türkmenistan',KKTC:'KKTC'};
+const CATS={yazilim:'Yazılım',donanim:'Donanım',siber:'Siber güvenlik',network:'Network',"veri-merkezi":'Veri merkezi',lisans:'Lisans','bt-hizmet':'BT hizmeti'};
+const SOURCES=[
+ ['TR','ilan.gov.tr (Basın İlan Kurumu)','https://www.ilan.gov.tr/ilan/kategori/9/ihale-duyurulari',true,'Gazete ilanına çıkan ihaleler'],
+ ['TR','EKAP (Kamu İhale Kurumu)','https://ekap.kik.gov.tr/EKAP/Ortak/IhaleArama/index.html',false,'Tüm 4734 ihaleleri; yurt dışından erişime kapalı'],
+ ['KG','zakupki.gov.kg','https://zakupki.gov.kg/popp/view/order/list.xhtml',true,'Kırgızistan devlet alımları portalı'],
+ ['UZ','etender.uzex.uz','https://etender.uzex.uz/lots/2/0',true,'Özbekistan elektronik tender'],
+ ['UZ','xarid.uzex.uz','https://xarid.uzex.uz/',false,'Özbekistan devlet alımları (açık artırma, mağaza)'],
+ ['AZ','etender.gov.az','https://etender.gov.az/',false,'Azerbaycan e-satınalma; yurt dışından erişime kapalı'],
+ ['KZ','goszakup.gov.kz','https://goszakup.gov.kz/ru/search/lots',false,'Kazakistan devlet alımları; yurt dışından erişime kapalı'],
+ ['TM','oilgas.gov.tm ihaleleri','https://oilgas.gov.tm/en/posts/tenderler',false,'Türkmenistan petrol-gaz kurumlarının ihaleleri; genel e-ihale portalı yok'],
+ ['KKTC','KKTC Maliye Kamu İhaleleri','http://www.mik.gov.ct.tr/maliye/f?p=487:1:0:::::',false,'Kuzey Kıbrıs kamu ihaleleri']
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+let all=[],meta=null,st={q:'',c:'',k:'',sort:'new',fav:false,shown:40};
+let favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem('ihaleFav')||'[]'));const s=JSON.parse(localStorage.getItem('ihaleUI')||'{}');Object.assign(st,s,{shown:40})}catch(e){}
+const save=()=>{try{localStorage.setItem('ihaleFav',JSON.stringify([...favs]));localStorage.setItem('ihaleUI',JSON.stringify({c:st.c,k:st.k,sort:st.sort}))}catch(e){}};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const parseD=s=>{if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||23),+(m[5]||59)):null};
+const daysLeft=s=>{const d=parseD(s);return d?Math.ceil((d-new Date())/864e5):null};
+const nf=(v,d)=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d}).format(v);
+const mn=v=>v>=1e6?nf(v/1e6,2)+' MN':nf(v,0);
+const fmtAmt=(a,c)=>a?mn(a)+' '+(c||''):'';
+const usd=t=>{const r=meta&&meta.fx&&meta.fx.perUSD;if(!t.amount||!r)return null;const k=r[t.currency||'TRY'];return k?t.amount/k:null};
+const fmtUsd=v=>'$'+mn(v);
+const fmtD=s=>{const d=parseD(s);return d?d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''};
+const norm=s=>String(s||'').toLocaleLowerCase('tr');
+const open=t=>{const d=daysLeft(t.deadline);return d===null||d>=0};
+
+$('sort').value=st.sort;$('q').value='';
+
+function chips(){
+ const base=all.filter(open);
+ const cc={};base.forEach(t=>cc[t.country]=(cc[t.country]||0)+1);
+ $('cc').innerHTML=[['','Tüm ülkeler',base.length],...Object.keys(COUNTRIES).map(k=>[k,COUNTRIES[k],cc[k]||0])].map(([k,l,n])=>`<button class="chip" data-c="${k}" aria-pressed="${st.c===k}">${l}<span class="n">${n}</span></button>`).join('');
+ const kc={};base.filter(t=>!st.c||t.country===st.c).forEach(t=>(t.cats||[]).forEach(c=>kc[c]=(kc[c]||0)+1));
+ $('kc').innerHTML=[['','Tüm kategoriler'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${st.k===k}">${l}${k?`<span class="n">${kc[k]||0}</span>`:''}</button>`).join('');
+}
+function card(t,pin){
+  const d=daysLeft(t.deadline);
+  const dl=t.deadline?`<span class="dl${d!==null&&d<=3?' soon':''}">${d===0?'Bugün kapanıyor':d===1?'Yarın kapanıyor':d+' gün kaldı'} · ${fmtD(t.deadline)}</span>`:`<span>${esc(t.kind==='hizmet'?'Hizmet alımı':t.kind==='mal'?'Mal alımı':'')}</span>`;
+  return `<a class="card${pin?' pinned':''}" href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener noreferrer">
+   <button class="star" data-f="${esc(t.id)}" aria-pressed="${favs.has(t.id)}" aria-label="Takip et">★</button>
+   <h3>${esc(t.title)}</h3>
+   ${t.org?`<div class="org">${esc(t.org)}</div>`:''}
+   <div class="row"><span class="tag cty">${esc(COUNTRIES[t.country]||t.country)}</span>${t.city?`<span class="tag">${esc(t.city)}</span>`:''}${(t.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div>
+   <div class="foot">${dl}${t.amount?(()=>{const u=usd(t);return u!==null?`<span class="amt">≈ ${esc(fmtUsd(u))}<small>${esc(fmtAmt(t.amount,t.currency))}</small></span>`:`<span class="amt">${esc(fmtAmt(t.amount,t.currency))}</span>`})():`<span class="amt"><small>Bedel ilanda yok</small></span>`}<span class="go">${esc(t.source)} ↗</span></div>
+  </a>`}
+function pin(){
+ const id=decodeURIComponent(location.hash.slice(1));const t=id&&all.find(x=>x.id===id);
+ if(!t){$('pin').innerHTML='';return}
+ $('pin').innerHTML=`<div class="pinhd"><b>Bildirimdeki ihale</b><button class="chip" id="unpin">Kapat ✕</button></div>${card(t,1)}`;
+ $('pin').scrollIntoView({block:'start'});
+}
+function render(){
+ const q=norm(st.q);
+ let L=all.filter(open).filter(t=>(!st.c||t.country===st.c)&&(!st.k||(t.cats||[]).includes(st.k))&&(!st.fav||favs.has(t.id))&&(!q||norm([t.title,t.org,t.titleOrig,t.orgOrig,t.city,t.ref,COUNTRIES[t.country]].join(' ')).includes(q)));
+ const key={new:t=>-(Date.parse(t.added||0)||0)-(t.seq||0)/1e12,dl:t=>{const d=parseD(t.deadline);return d?+d:9e15},amt:t=>-(usd(t)||0)};
+ L.sort((a,b)=>key[st.sort](a)-key[st.sort](b));
+ $('cnt').textContent=`${L.length} ilan`;
+ $('favBtn').setAttribute('aria-pressed',st.fav);
+ if(!L.length){$('list').innerHTML=`<div class="empty">${all.length?'Bu filtreye uyan açık ilan yok.':'Henüz ilan yok. İlk güncelleme bekleniyor.'}</div>`;$('more').hidden=true;return}
+ $('list').innerHTML=L.slice(0,st.shown).map(t=>card(t)).join('');
+ $('more').hidden=L.length<=st.shown;
+}
+function stats(){
+ const o=all.filter(open);
+ $('sTot').textContent=o.length;
+ $('sHot').textContent=o.filter(t=>{const d=daysLeft(t.deadline);return d!==null&&d<=7}).length;
+ const t3=new Date(today()-2*864e5);
+ $('sNew').textContent=o.filter(t=>parseD(t.added)>=t3).length;
+ $('sCty').textContent=new Set(o.map(t=>t.country)).size;
+ const u=meta&&meta.updatedAt?new Date(meta.updatedAt):null;
+ $('upd').textContent=u?'Son güncelleme: '+u.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+ const f=meta&&meta.fx;
+ $('fx').textContent=f&&f.perUSD?`1 USD = ${['TRY','KGS','UZS','KZT','AZN'].filter(k=>f.perUSD[k]).map(k=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(f.perUSD[k])+' '+k).join(' · ')} (${f.date||''} resmi kur)`:'';
+ if(st.sort==='amt')render();
+ const ok=(meta&&meta.sources)||{};
+ $('srcs').innerHTML=SOURCES.map(([c,n,u,auto,d])=>{const on=ok[n]!==undefined?ok[n]:auto;return `<div class="s"><span class="st ${on?'on':'off'}">${esc(COUNTRIES[c])} · ${on?'Otomatik takip':'Doğrudan bağlantı'}</span><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a><small>${esc(d)}</small></div>`}).join('');
+}
+function all_(){chips();render();stats();pin()}
+addEventListener('hashchange',pin);
+document.addEventListener('click',e=>{if(e.target.id==='unpin'){history.replaceState(null,'',location.pathname+location.search);$('pin').innerHTML=''}});
+
+$('cc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;st.c=b.dataset.c;st.shown=40;save();chips();render()});
+$('kc').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.k=b.dataset.k;st.shown=40;save();chips();render()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.shown=40;render()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;save();render()});
+$('favBtn').addEventListener('click',()=>{st.fav=!st.fav;render()});
+$('more').addEventListener('click',()=>{st.shown+=40;render()});
+for(const el of ['list','pin'])$(el).addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.f;favs.has(id)?favs.delete(id):favs.add(id);save();b.setAttribute('aria-pressed',favs.has(id));if(st.fav)render()});
+
+stats();
+const timer=setTimeout(()=>{if(!all.length)$('list').innerHTML='<div class="empty">Veri yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</div>'},10000);
+(async()=>{
+ try{
+  const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw 0;
+  const j=await r.json();clearTimeout(timer);
+  all=j.tenders||[];meta=j.meta||null;all_();
+ }catch(e){clearTimeout(timer);$('list').innerHTML='<div class="empty">Veri yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>'}
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
