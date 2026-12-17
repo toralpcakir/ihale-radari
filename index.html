@@ -264,7 +264,7 @@ const timer=setTimeout(()=>{if(!all.length)$('list').innerHTML='<div class="empt
   all=j.tenders||[];meta=j.meta||null;all_();
  }catch(e){clearTimeout(timer);$('list').innerHTML='<div class="empty">Veri yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>'}
 })();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{g.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')g.update()})}).catch(()=>{})}
 }
 </script>
 </body>
